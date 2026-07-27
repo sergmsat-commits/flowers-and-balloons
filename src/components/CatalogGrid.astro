@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+
+interface Props {
+  lang: 'pl' | 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+
+const products = await getCollection('products');
+const whatsappNumber = "48000000000"; // временный номер-заглушка для демо
+
+const labels = {
+  pl: { all: 'Wszystko', flowers: 'Kwiaty', balloons: 'Balony', order: 'Zamów w WhatsApp', title: 'Katalog', greeting: 'Dzień dobry! Chcę zamówić:' },
+  ru: { all: 'Все', flowers: 'Цветы', balloons: 'Шары', order: 'Заказать в WhatsApp', title: 'Каталог', greeting: 'Здравствуйте! Хочу заказать:' },
+  en: { all: 'All', flowers: 'Flowers', balloons: 'Balloons', order: 'Order via WhatsApp', title: 'Catalog', greeting: 'Hello! I want to order:' },
+};
+
+const t = labels[lang];
+---
+
+<h1>{t.title}</h1>
+
+<div style="margin-bottom: 20px;">
+  <button class="filter-btn" data-filter="all" style="padding: 8px 16px; margin-right: 8px; cursor: pointer;">{t.all}</button>
+  <button class="filter-btn" data-filter="flowers" style="padding: 8px 16px; margin-right: 8px; cursor: pointer;">{t.flowers}</button>
+  <button class="filter-btn" data-filter="balloons" style="padding: 8px 16px; cursor: pointer;">{t.balloons}</button>
+</div>
+
+<div id="product-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
+  {products.map((product) => (
+    <div class="product-card" data-category={product.data.category} style="border: 1px solid #eee; padding: 12px; border-radius: 8px;">
+      <Image src={product.data.cover} alt={product.data.name[lang]} width={300} height={300} style="width: 100%; height: auto; border-radius: 6px;" />
+      <h3>{product.data.name[lang]}</h3>
+      <p>{product.data.price} zł</p>
+      <a      
+        href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t.greeting} ${product.data.name[lang]}`)}`}
+        target="_blank"
+        style="display: inline-block; padding: 8px 16px; background: #25D366; color: white; text-decoration: none; border-radius: 6px;"
+      >
+        {t.order}
+      </a>
+    </div>
+  ))}
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.product-card');
+
+  function applyFilter(filter) {
+    cards.forEach((card) => {
+      const category = card.getAttribute('data-category');
+      if (filter === 'all' || category === filter) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyFilter(btn.getAttribute('data-filter'));
+    });
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const initialCategory = params.get('category');
+  if (initialCategory) {
+    applyFilter(initialCategory);
+  }
+</script>

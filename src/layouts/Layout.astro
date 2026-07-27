@@ -1,0 +1,50 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Flowers & Balloons — kwiaty i balony w Warszawie" } = Astro.props;
+
+const currentLocale = Astro.currentLocale ?? 'pl';
+
+// Вычисляем "хвост" пути без языкового префикса (например /catalog)
+let pathTail = Astro.url.pathname;
+if (currentLocale !== 'pl') {
+  pathTail = pathTail.replace(`/${currentLocale}`, '');
+}
+if (pathTail === '') pathTail = '/';
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/jpeg" href="/images/logo.jpg" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+ <header>
+     <img src="/images/logo.jpg" alt="Flowers & Balloons logo" width="60" height="60" />
+     <strong>FLOWERS & BALLOONS</strong>
+
+     <nav>
+     <a href={getRelativeLocaleUrl('pl', pathTail)} aria-current={currentLocale === 'pl' ? 'page' : undefined}>PL</a> |
+     <a href={getRelativeLocaleUrl('ru', pathTail)} aria-current={currentLocale === 'ru' ? 'page' : undefined}>RU</a> |
+     <a href={getRelativeLocaleUrl('en', pathTail)} aria-current={currentLocale === 'en' ? 'page' : undefined}>EN</a>
+  </nav>
+ </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Flowers & Balloons</p>
+    </footer>
+  </body>
+</html>

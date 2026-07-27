@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+
+interface Props {
+  lang: 'pl' | 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+
+const allProducts = await getCollection('products');
+const featured = allProducts.slice(0, 2);
+
+const labels = {
+  pl: {
+    heading: 'Kwiaty i balony na każdą okazję',
+    subheading: 'Świeże bukiety, balony na hel i dekoracje z dostawą w Warszawie.',
+    catalogBtn: 'Zobacz katalog',
+    popular: 'Popularne produkty',
+    categories: 'Kategorie',
+    flowers: 'Kwiaty',
+    balloons: 'Balony',
+  },
+  ru: {
+    heading: 'Цветы и шары на любой праздник',
+    subheading: 'Свежие букеты, гелиевые шары и декор с доставкой по Варшаве.',
+    catalogBtn: 'Смотреть каталог',
+    popular: 'Популярные товары',
+    categories: 'Категории',
+    flowers: 'Цветы',
+    balloons: 'Шары',
+  },
+  en: {
+    heading: 'Flowers and balloons for every occasion',
+    subheading: 'Fresh bouquets, helium balloons and decorations delivered in Warsaw.',
+    catalogBtn: 'View catalog',
+    popular: 'Popular products',
+    categories: 'Categories',
+    flowers: 'Flowers',
+    balloons: 'Balloons',
+  },
+};
+
+const t = labels[lang];
+const prefix = lang === 'pl' ? '' : `/${lang}`;
+---
+
+<section style="text-align: center; padding: 40px 20px;">
+  <h1>{t.heading}</h1>
+  <p>{t.subheading}</p>
+
+  <div style="margin-top: 20px;">
+    <a href={`${prefix}/catalog`} style="display: inline-block; padding: 10px 20px; background: #d63384; color: white; text-decoration: none; border-radius: 6px;">
+      {t.catalogBtn}
+    </a>
+  </div>
+</section>
+
+<section style="padding: 20px;">
+  <h2>{t.popular}</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
+    {featured.map((product) => (
+      <div style="border: 1px solid #eee; padding: 12px; border-radius: 8px;">
+        <Image src={product.data.cover} alt={product.data.name[lang]} width={300} height={300} style="width: 100%; height: auto; border-radius: 6px;" />
+        <h3>{product.data.name[lang]}</h3>
+        <p>{product.data.price} zł</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section style="padding: 20px; text-align: center;">
+  <h2>{t.categories}</h2>
+  <a href={`${prefix}/catalog?category=flowers`} style="display: inline-block; padding: 10px 20px; margin: 8px; border: 1px solid #d63384; color: #d63384; text-decoration: none; border-radius: 6px;">
+    {t.flowers}
+  </a>
+  <a href={`${prefix}/catalog?category=balloons`} style="display: inline-block; padding: 10px 20px; margin: 8px; border: 1px solid #d63384; color: #d63384; text-decoration: none; border-radius: 6px;">
+    {t.balloons}
+  </a>
+</section>
