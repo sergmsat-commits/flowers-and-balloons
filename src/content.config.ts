@@ -10,7 +10,14 @@ const products = defineCollection({
       en: z.string(),
     }),
     category: z.enum(['flowers', 'balloons']),
-    price: z.number(),
+    subcategory: z.enum(['bouquets', 'flowerbox', 'baskets', 'numbers', 'sets', 'foil']).optional(),
+    price: z.number().optional(),
+    priceNote: z.object({
+     pl: z.string(),
+     ru: z.string(),
+     en: z.string(),
+    }).optional(),
+    showDetails: z.boolean().optional(),
     oldPrice: z.number().optional(),
     cover: image(),
     description: z.object({

@@ -1,0 +1,48 @@
+---
+interface Props {
+  lang: 'pl' | 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+
+const labels = {
+  pl: {
+    title: 'Znajdź nas',
+    address: 'Aleja Rzeczypospolitej 18, Wilanów, Warszawa 02-792',
+    hours: 'Otwarte codziennie: 09:00–20:00',
+  },
+  ru: {
+    title: 'Как нас найти',
+    address: 'Aleja Rzeczypospolitej 18, Wilanów, Warszawa 02-792',
+    hours: 'Открыто ежедневно: 09:00–20:00',
+  },
+  en: {
+    title: 'Find us',
+    address: 'Aleja Rzeczypospolitej 18, Wilanów, Warsaw 02-792',
+    hours: 'Open daily: 09:00–20:00',
+  },
+};
+
+const t = labels[lang];
+const mapQuery = encodeURIComponent('Aleja Rzeczypospolitej 18, Wilanów, Warszawa 02-792');
+---
+
+<section class="section map-section">
+  <h2>{t.title}</h2>
+  <div class="map-wrapper">
+    <iframe
+      src={`https://maps.google.com/maps?q=${mapQuery}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
+      width="100%"
+      height="100%"
+      style="border:0;"
+      allowfullscreen
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      title="Flowers & Balloons — mapa"
+    ></iframe>
+  </div>
+  <div class="map-info">
+    <p>{t.address}</p>
+    <p>{t.hours}</p>
+  </div>
+</section>

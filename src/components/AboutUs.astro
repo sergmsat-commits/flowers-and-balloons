@@ -1,0 +1,61 @@
+---
+interface Props {
+  lang: 'pl' | 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+
+const labels = {
+  pl: {
+    title: 'Poznaj nas bliżej',
+    text: 'Od lat tworzymy chwile radości mieszkańców Warszawy — od pierwszego bukietu po randce, przez balonową niespodziankę na urodziny, aż po dekorację najważniejszego dnia w życiu. Każdy bukiet komponujemy ręcznie ze świeżych kwiatów, a balony napełniamy tuż przed dostawą, żeby wyglądały idealnie w chwili wręczenia.',
+    features: [
+      'Świeże kwiaty dostarczane codziennie',
+      'Szybka dostawa w Warszawie tego samego dnia',
+      'Kwiaty i balony w jednym miejscu — mniej zachodu dla Ciebie',
+      'Zamówienie w kilka minut, prosto przez WhatsApp',
+      'Profesjonalne pakowanie prezentów na każdą okazję',
+    ],
+  },
+  ru: {
+    title: 'Познакомьтесь с нами поближе',
+    text: 'Уже много лет мы дарим жителям Варшавы моменты радости — от первого букета на свидание до шариков-сюрприза на день рождения и оформления самого важного дня в жизни. Каждый букет мы собираем вручную из свежих цветов, а шары надуваем непосредственно перед доставкой, чтобы они выглядели идеально в момент вручения.',
+    features: [
+      'Свежие цветы каждый день',
+      'Быстрая доставка по Варшаве день в день',
+      'Цветы и шары в одном месте — меньше хлопот для вас',
+      'Заказ за пару минут прямо в WhatsApp',
+      'Профессиональная упаковка подарков на любой случай',
+    ],
+  },
+  en: {
+    title: 'Get to know us',
+    text: 'For years we\'ve been creating moments of joy for people across Warsaw — from a first-date bouquet to a birthday balloon surprise, all the way to decorating the most important day of your life. Every bouquet is hand-arranged from fresh flowers, and balloons are inflated right before delivery so they look perfect the moment they arrive.',
+    features: [
+      'Fresh flowers delivered daily',
+      'Same-day delivery across Warsaw',
+      'Flowers and balloons in one place — less hassle for you',
+      'Order in minutes, straight through WhatsApp',
+      'Professional gift wrapping for any occasion',
+    ],
+  },
+};
+
+const t = labels[lang];
+---
+
+<section class="section about-section">
+  <a href="/images/about/storefront.jpg" target="_blank" rel="noopener" class="about-photo-link">
+    <img src="/images/about/storefront.jpg" alt="Flowers & Balloons — sklep" class="about-photo" />
+  </a>
+
+  <div class="about-content">
+    <h2>{t.title}</h2>
+    <p class="about-text">{t.text}</p>
+    <ul class="about-features">
+      {t.features.map((feature) => (
+        <li>{feature}</li>
+      ))}
+    </ul>
+  </div>
+</section>

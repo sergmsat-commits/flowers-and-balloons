@@ -12,37 +12,60 @@ const products = await getCollection('products');
 const whatsappNumber = "48000000000"; // временный номер-заглушка для демо
 
 const labels = {
-  pl: { all: 'Wszystko', flowers: 'Kwiaty', balloons: 'Balony', order: 'Zamów w WhatsApp', title: 'Katalog', greeting: 'Dzień dobry! Chcę zamówić:' },
-  ru: { all: 'Все', flowers: 'Цветы', balloons: 'Шары', order: 'Заказать в WhatsApp', title: 'Каталог', greeting: 'Здравствуйте! Хочу заказать:' },
-  en: { all: 'All', flowers: 'Flowers', balloons: 'Balloons', order: 'Order via WhatsApp', title: 'Catalog', greeting: 'Hello! I want to order:' },
+  pl: { all: 'Wszystko', flowers: 'Kwiaty', balloons: 'Balony', order: 'Zamów w WhatsApp', title: 'Katalog', greeting: 'Dzień dobry! Chcę zamówić:', close: 'Zamknij', details: 'Zobacz szczegóły' },
+  ru: { all: 'Все', flowers: 'Цветы', balloons: 'Шары', order: 'Заказать в WhatsApp', title: 'Каталог', greeting: 'Здравствуйте! Хочу заказать:', close: 'Закрыть', details: 'Подробнее' },
+  en: { all: 'All', flowers: 'Flowers', balloons: 'Balloons', order: 'Order via WhatsApp', title: 'Catalog', greeting: 'Hello! I want to order:', close: 'Close', details: 'View details' },
 };
 
 const t = labels[lang];
 ---
 
-<h1>{t.title}</h1>
+<div class="section">
+  <h1>{t.title}</h1>
 
-<div style="margin-bottom: 20px;">
-  <button class="filter-btn" data-filter="all" style="padding: 8px 16px; margin-right: 8px; cursor: pointer;">{t.all}</button>
-  <button class="filter-btn" data-filter="flowers" style="padding: 8px 16px; margin-right: 8px; cursor: pointer;">{t.flowers}</button>
-  <button class="filter-btn" data-filter="balloons" style="padding: 8px 16px; cursor: pointer;">{t.balloons}</button>
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">{t.all}</button>
+    <button class="filter-btn" data-filter="flowers">{t.flowers}</button>
+    <button class="filter-btn" data-filter="balloons">{t.balloons}</button>
+  </div>
+
+  <div id="product-grid" class="products-grid">
+    {products.map((product) => (
+      <div
+        class="product-card"
+        data-category={product.data.category}
+        data-clickable={(product.data.category === 'flowers' || product.data.showDetails) ? 'true' : 'false'}
+        data-name={product.data.name[lang]}
+        data-description={product.data.description[lang]}
+        data-price={product.data.price ? `${product.data.price} zł` : product.data.priceNote[lang]}
+      >
+        <Image src={product.data.cover} alt={product.data.name[lang]} width={300} height={300} />
+        <h3>{product.data.name[lang]}</h3>
+        <p class="price">
+         {product.data.price ? `${product.data.price} zł` : product.data.priceNote[lang]}
+        </p>
+        {(product.data.category === 'flowers' || product.data.showDetails) && (
+          <button type="button" class="btn-details">{t.details}</button>
+        )}
+        <a
+          href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t.greeting} ${product.data.name[lang]}`)}`}
+          target="_blank"
+          class="btn-whatsapp"
+        >
+          {t.order}
+        </a>
+      </div>
+    ))}
+  </div>
 </div>
 
-<div id="product-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
-  {products.map((product) => (
-    <div class="product-card" data-category={product.data.category} style="border: 1px solid #eee; padding: 12px; border-radius: 8px;">
-      <Image src={product.data.cover} alt={product.data.name[lang]} width={300} height={300} style="width: 100%; height: auto; border-radius: 6px;" />
-      <h3>{product.data.name[lang]}</h3>
-      <p>{product.data.price} zł</p>
-      <a      
-        href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t.greeting} ${product.data.name[lang]}`)}`}
-        target="_blank"
-        style="display: inline-block; padding: 8px 16px; background: #25D366; color: white; text-decoration: none; border-radius: 6px;"
-      >
-        {t.order}
-      </a>
-    </div>
-  ))}
+<div id="product-modal" class="modal-overlay" hidden>
+  <div class="modal-box">
+    <button type="button" id="modal-close" class="modal-close" aria-label={t.close}>&times;</button>
+    <h3 id="modal-name"></h3>
+    <p id="modal-price" class="price"></p>
+    <p id="modal-description"></p>
+  </div>
 </div>
 
 <script>
@@ -58,6 +81,10 @@ const t = labels[lang];
         card.style.display = 'none';
       }
     });
+
+    buttons.forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+    });
   }
 
   buttons.forEach((btn) => {
@@ -71,4 +98,37 @@ const t = labels[lang];
   if (initialCategory) {
     applyFilter(initialCategory);
   }
+
+  // Модальное окно с описанием (только для цветов)
+  const modal = document.getElementById('product-modal');
+  const modalName = document.getElementById('modal-name');
+  const modalPrice = document.getElementById('modal-price');
+  const modalDescription = document.getElementById('modal-description');
+  const modalClose = document.getElementById('modal-close');
+
+  function openModal(card) {
+    modalName.textContent = card.getAttribute('data-name');
+    modalPrice.textContent = card.getAttribute('data-price');
+    modalDescription.textContent = card.getAttribute('data-description');
+    modal.hidden = false;
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+  }
+
+  document.querySelectorAll('.btn-details').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.product-card');
+      openModal(card);
+    });
+  });
+
+  modalClose.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
 </script>

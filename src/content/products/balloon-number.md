@@ -4,6 +4,7 @@ name:
   ru: "Фольгированный шар-цифра"
   en: "Foil number balloon"
 category: balloons
+subcategory: numbers
 price: 139
 cover: "./balloon-number.jpg"
 description:

@@ -1,4 +1,5 @@
 ---
+import '../styles/global.css';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 
 interface Props {
@@ -22,29 +23,82 @@ if (pathTail === '') pathTail = '/';
 <html lang="pl">
   <head>
     <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/jpeg" href="/images/logo.jpg" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="description" content={description} />
     <title>{title}</title>
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/images/logo.jpg" />
+    <meta property="og:locale" content={currentLocale === 'pl' ? 'pl_PL' : currentLocale === 'ru' ? 'ru_RU' : 'en_US'} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
   </head>
   <body>
- <header>
-     <img src="/images/logo.jpg" alt="Flowers & Balloons logo" width="60" height="60" />
-     <strong>FLOWERS & BALLOONS</strong>
+ <header class="site-header">
+  <a href={getRelativeLocaleUrl(currentLocale, '/')} class="logo-link">
+    <img src="/images/logo.jpg" alt="Flowers & Balloons logo" width="52" height="52" />
+    <span class="logo-text">FLOWERS &amp; BALLOONS</span>
+  </a>
 
-     <nav>
-     <a href={getRelativeLocaleUrl('pl', pathTail)} aria-current={currentLocale === 'pl' ? 'page' : undefined}>PL</a> |
-     <a href={getRelativeLocaleUrl('ru', pathTail)} aria-current={currentLocale === 'ru' ? 'page' : undefined}>RU</a> |
-     <a href={getRelativeLocaleUrl('en', pathTail)} aria-current={currentLocale === 'en' ? 'page' : undefined}>EN</a>
+  <nav class="lang-switch">
+    <a href={getRelativeLocaleUrl('pl', pathTail)} aria-current={currentLocale === 'pl' ? 'page' : undefined}>PL</a>
+    <a href={getRelativeLocaleUrl('ru', pathTail)} aria-current={currentLocale === 'ru' ? 'page' : undefined}>RU</a>
+    <a href={getRelativeLocaleUrl('en', pathTail)} aria-current={currentLocale === 'en' ? 'page' : undefined}>EN</a>
   </nav>
- </header>
+</header>
 
     <main>
       <slot />
     </main>
 
-    <footer>
-      <p>&copy; 2026 Flowers & Balloons</p>
-    </footer>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <div class="footer-logo">
+        <img src="/images/logo.jpg" alt="Flowers & Balloons logo" width="44" height="44" />
+        <span>FLOWERS &amp; BALLOONS</span>
+      </div>
+      <p class="footer-tagline">
+        {currentLocale === 'pl'
+         ? 'Kwiaty i balony na każdą okazję w Warszawie'
+         : currentLocale === 'ru'
+         ? 'Цветы и шары на любой праздник в Варшаве'
+         : 'Flowers and balloons for every occasion in Warsaw'}
+     </p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Menu</h4>
+      <a href={getRelativeLocaleUrl(currentLocale, '/')}>{currentLocale === 'pl' ? 'Strona główna' : currentLocale === 'ru' ? 'Главная' : 'Home'}</a>
+      <a href={getRelativeLocaleUrl(currentLocale, '/catalog')}>{currentLocale === 'pl' ? 'Katalog' : currentLocale === 'ru' ? 'Каталог' : 'Catalog'}</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>{currentLocale === 'pl' ? 'Kontakt' : currentLocale === 'ru' ? 'Контакты' : 'Contact'}</h4>
+      <p class="footer-contact">Aleja Rzeczypospolitej 18, Wilanów, Warszawa 02-792</p>
+      <a href="tel:+48792244008" class="footer-phone">+48 792 244 008</a>
+      <div class="footer-social">
+        <a href="https://www.instagram.com/is.flowers_balloons" target="_blank" rel="noopener" aria-label="Instagram">Instagram</a>
+        <a href="https://wa.me/48000000000" target="_blank" rel="noopener" aria-label="WhatsApp">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; 2026 Flowers & Balloons</p>
+  </div>
+</footer>
   </body>
 </html>

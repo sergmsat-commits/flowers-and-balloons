@@ -1,0 +1,60 @@
+---
+interface Props {
+  lang: 'pl' | 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+
+const labels = {
+  pl: { title: 'Opinie klientów' },
+  ru: { title: 'Отзывы клиентов' },
+  en: { title: 'Customer reviews' },
+};
+
+const t = labels[lang];
+
+const reviews = [
+  {
+    name: 'Anna K.',
+    rating: 5,
+    text: {
+      pl: 'Piękny bukiet, dostarczony punktualnie. Kwiaty świeże jeszcze przez dwa tygodnie!',
+      ru: 'Прекрасный букет, доставили точно вовремя. Цветы простояли свежими ещё две недели!',
+      en: 'Beautiful bouquet, delivered right on time. The flowers stayed fresh for two more weeks!',
+    },
+  },
+  {
+    name: 'Marta W.',
+    rating: 5,
+    text: {
+      pl: 'Zamówiłam balony na urodziny córki – wyglądały dokładnie jak na zdjęciu, córka zachwycona.',
+      ru: 'Заказывала шары на день рождения дочери — выглядели точно как на фото, дочь в восторге.',
+      en: 'Ordered balloons for my daughter\'s birthday — looked exactly like the photo, she loved them.',
+    },
+  },
+  {
+    name: 'Karolina S.',
+    rating: 4,
+    text: {
+      pl: 'Bardzo miła obsługa przez WhatsApp, szybka odpowiedź i pomoc w wyborze bukietu.',
+      ru: 'Очень приятное общение в WhatsApp, быстрый ответ и помощь с выбором букета.',
+      en: 'Very friendly WhatsApp service, quick reply and help choosing the bouquet.',
+    },
+  },
+];
+---
+
+<section class="section reviews-section">
+  <h2>{t.title}</h2>
+  <div class="reviews-grid">
+    {reviews.map((review) => (
+      <div class="review-card">
+        <div class="review-stars">
+          {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+        </div>
+        <p class="review-text">{review.text[lang]}</p>
+        <p class="review-name">{review.name}</p>
+      </div>
+    ))}
+  </div>
+</section>
